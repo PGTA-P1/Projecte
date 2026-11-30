@@ -69,3 +69,6 @@
 ###############################################################################
 *.spc linguist-detectable=false linguist-vendored
 *.sls linguist-detectable=false linguist-vendored
+# The installer's build tooling (Inno Setup script, PowerShell scripts) is not part of the program
+*.iss linguist-detectable=false
+*.ps1 linguist-detectable=false
