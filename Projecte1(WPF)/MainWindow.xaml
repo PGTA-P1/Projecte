@@ -361,13 +361,19 @@
                               ToolTip="sectors.csv: one row per sector (the Busiest sectors table): entries, open time, time near the limit and overloaded, peak load" />
                     <MenuItem Header="Export overloads (CSV)" Click="ExportOverloads_Click"
                               ToolTip="overloads.csv: every overload: sector, from, to, peak" />
-                    <MenuItem Header="Export all analysis (CSV)" Click="ExportAll_Click"
-                              ToolTip="demand.csv, traffic.csv, sectors.csv and overloads.csv at once" />
+                    <MenuItem Header="Export all (CSV)" Click="ExportAll_Click"
+                              ToolTip="entries.csv, demand.csv, traffic.csv, sectors.csv and overloads.csv at once" />
                     <Separator />
                     <MenuItem Header="Export folder…" Click="ExportFolder_Click"
                               ToolTip="Choose where the exported files are saved and the name of their folder (asked once before the first export, remembered afterwards)" />
                     <MenuItem Header="Open Exports folder" Click="OpenExports_Click"/>
                 </MenuItem>
+            </Menu>
+            <!-- Help: always shown (also before loading), opens the help window (HelpWindow); F1 does the same -->
+            <Rectangle Width="1" Height="18" Fill="#FFE1E5E3" Margin="6,0" VerticalAlignment="Center" />
+            <Menu Background="Transparent" VerticalAlignment="Center">
+                <MenuItem x:Name="HelpMenu" Header="Help" Padding="4,2" Click="HelpMenu_Click"
+                          ToolTip="How to use the app and what it can do (F1)" />
             </Menu>
         </StackPanel>
         </DockPanel>

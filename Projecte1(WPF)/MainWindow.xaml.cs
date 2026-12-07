@@ -457,7 +457,7 @@ namespace Projecte1_WPF_
 
         // ------------------------------------------------------------------------------------------------
         // RESULTS > the analysed data (AirspaceTimeline) to CSV, in the background: demand per sector and time, traffic
-        // over time, sector summary, overloads; or all four at once. Same parameter lines as entries.csv
+        // over time, sector summary, overloads; or all of them and the entries at once. Same parameter lines as entries.csv
         // ------------------------------------------------------------------------------------------------
 
         private async void ExportDemand_Click(object sender, RoutedEventArgs e) => await ExportAnalysisAsync(AnalysisExport.DEMAND_CSV);
@@ -465,7 +465,7 @@ namespace Projecte1_WPF_
         private async void ExportSectors_Click(object sender, RoutedEventArgs e) => await ExportAnalysisAsync(AnalysisExport.SECTORS_CSV);
         private async void ExportOverloads_Click(object sender, RoutedEventArgs e) => await ExportAnalysisAsync(AnalysisExport.OVERLOADS_CSV);
         private async void ExportAll_Click(object sender, RoutedEventArgs e) =>
-            await ExportAnalysisAsync(AnalysisExport.DEMAND_CSV, AnalysisExport.TRAFFIC_CSV, AnalysisExport.SECTORS_CSV, AnalysisExport.OVERLOADS_CSV);
+            await ExportAnalysisAsync(ENTRIES_CSV, AnalysisExport.DEMAND_CSV, AnalysisExport.TRAFFIC_CSV, AnalysisExport.SECTORS_CSV, AnalysisExport.OVERLOADS_CSV);
 
         private static int WriteAnalysis(string file, AirspaceTimeline tl, string path, List<(string, string)> parameters)
         {
@@ -478,25 +478,46 @@ namespace Projecte1_WPF_
             }
         }
 
+        // files may include ENTRIES_CSV (Export all): that one comes from replaying the simulation, not from the timeline
         private async Task ExportAnalysisAsync(params string[] files)
         {
             if (_simulation == null)
                 return;
             if (!HaveExportFolder())
                 return;
+            bool withEntries = files.Contains(ENTRIES_CSV);
+            if (withEntries)
+                ExportEntriesItem.IsEnabled = false; // both would write the same file
             ShowProgress($"Exporting {string.Join(", ", files)}...", null);
             try
             {
+                TimeSimulation simulation = _simulation;
+                var parameters = ExportParameters(simulation);
+                var written = new List<string>();
+                if (withEntries)
+                {
+                    var progress = new Progress<double>(f =>
+                        ShowProgress($"Exporting the entries: replaying the simulation from start to end ({f * 100:F0} %)...", f));
+                    DataTable table = await Task.Run(() => EntryTable.FromSimulation(simulation, progress));
+                    await Task.Run(() => EntryTable.SaveCsv(table, System.IO.Path.Combine(ExportsFolder, ENTRIES_CSV), parameters));
+                    written.Add($"{ENTRIES_CSV} ({table.Rows.Count:N0} rows)");
+                    ShowProgress($"Exporting {string.Join(", ", files.Where(f => f != ENTRIES_CSV))}...", null);
+                }
                 AirspaceTimeline tl = await TimelineAsync();
                 if (tl == null)
                     throw new InvalidOperationException("the analysis could not be computed");
-                var parameters = ExportParameters(_simulation);
-                var written = await Task.Run(() => files.Select(f => $"{f} ({WriteAnalysis(f, tl, System.IO.Path.Combine(ExportsFolder, f), parameters):N0} rows)").ToList());
+                written.AddRange(await Task.Run(() => files.Where(f => f != ENTRIES_CSV)
+                    .Select(f => $"{f} ({WriteAnalysis(f, tl, System.IO.Path.Combine(ExportsFolder, f), parameters):N0} rows)").ToList()));
                 HideProgress($"Saved {string.Join(", ", written)} in {ExportsFolder}");
             }
             catch (Exception ex) // called from async void handlers: never let it close the app
             {
                 HideProgress(ex is System.IO.IOException ? $"Could not export (is a file open in Excel?): {ex.Message}" : $"Could not export: {ex.Message}");
+            }
+            finally
+            {
+                if (withEntries)
+                    ExportEntriesItem.IsEnabled = true;
             }
         }
 
@@ -1409,13 +1430,19 @@ namespace Projecte1_WPF_
                      || focused is System.Windows.Controls.Primitives.ButtonBase || focused is MenuItem || focused is ComboBox);
         }
 
-        // F11: full screen on / off. Esc: close the parameters pop-up, otherwise the sector panel, otherwise show all the
-        // sectors again, otherwise leave full screen
+        // F11: full screen on / off. F1: help. Esc: close the parameters pop-up, otherwise the sector panel, otherwise
+        // show all the sectors again, otherwise leave full screen
         private void Window_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
         {
             if (e.Key == System.Windows.Input.Key.F11)
             {
                 SetFullScreen(!_fullScreen);
+                e.Handled = true;
+                return;
+            }
+            if (e.Key == System.Windows.Input.Key.F1)
+            {
+                ShowHelp();
                 e.Handled = true;
                 return;
             }
@@ -2564,6 +2591,28 @@ namespace Projecte1_WPF_
             }
             ParamsPopup.IsOpen = true;
             MinTimeBox.Focus();
+        }
+
+        // Help (title bar or F1): a window of its own with how to use the app, its features and keys. One instance:
+        // asked again, the open one comes to the front
+        private HelpWindow _help;
+
+        private void HelpMenu_Click(object sender, RoutedEventArgs e) => ShowHelp();
+
+        private void ShowHelp()
+        {
+            if (_help == null)
+            {
+                _help = new HelpWindow { Owner = this };
+                _help.Closed += (s, e) => _help = null;
+                _help.Show();
+            }
+            else
+            {
+                if (_help.WindowState == WindowState.Minimized)
+                    _help.WindowState = WindowState.Normal;
+                _help.Activate();
+            }
         }
 
         // Enter applies, Esc closes (a pop-up has no default button of its own)

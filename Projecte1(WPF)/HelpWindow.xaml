@@ -1,0 +1,129 @@
+<Window x:Class="Projecte1_WPF_.HelpWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Help · Projecte P1" Height="680" Width="640" MinWidth="520" MinHeight="300"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="White"
+        FontFamily="pack://application:,,,/Fonts/#Archivo" Foreground="#FF1F2A30" FontSize="13">
+    <!-- HELP (Help in the title bar, or F1): how to use the app, what it can do and the keys. Plain text only; every
+         control also explains itself in its own tooltip. One instance, owned by the main window; Esc closes it.
+         Contents on the left, always shown; the text scrolls on the right. Links (Hyperlink with Tag = the x:Name of a
+         heading or item) scroll it to the top: Link_Click. The contents entry of the part being read is highlighted -->
+    <Window.Resources>
+        <!-- A contents entry; the one being read is bold (set in code) -->
+        <Style x:Key="NavLine" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,0,0,7" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style x:Key="NavSub" TargetType="TextBlock" BasedOn="{StaticResource NavLine}">
+            <Setter Property="Margin" Value="12,0,0,6" />
+        </Style>
+        <FontFamily x:Key="UiCondensed">pack://application:,,,/Fonts/#Archivo Condensed</FontFamily>
+        <Style x:Key="Head" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource UiCondensed}" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Margin" Value="0,16,0,5" />
+        </Style>
+        <Style x:Key="Line" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,0,0,5" />
+            <Setter Property="LineHeight" Value="19" />
+        </Style>
+        <Style x:Key="Key" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,14,5" />
+        </Style>
+        <!-- Links in the app's teal, underlined only under the mouse -->
+        <Style TargetType="Hyperlink">
+            <Setter Property="Foreground" Value="#FF1F6E6B" />
+            <Setter Property="TextDecorations" Value="{x:Null}" />
+            <EventSetter Event="Click" Handler="Link_Click" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="TextDecorations" Value="Underline" />
+                    <Setter Property="Foreground" Value="#FF185957" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+    <!-- CONTENTS, always on the left (the app's strip colour and hairline) -->
+    <Border DockPanel.Dock="Left" Width="158" Background="#FFF7F8F7" BorderBrush="#FFE1E5E3" BorderThickness="0,0,1,0">
+        <StackPanel x:Name="Nav" Margin="14,18,10,12">
+            <TextBlock Text="Contents" FontFamily="{StaticResource UiCondensed}" FontWeight="Bold" FontSize="15" Margin="0,0,0,10" />
+            <TextBlock Style="{StaticResource NavLine}"><Hyperlink Tag="StartHead">Getting started</Hyperlink></TextBlock>
+            <TextBlock Style="{StaticResource NavLine}"><Hyperlink Tag="FeaturesHead">What it can do</Hyperlink></TextBlock>
+            <TextBlock Style="{StaticResource NavSub}"><Hyperlink Tag="MapItem">Map</Hyperlink></TextBlock>
+            <TextBlock Style="{StaticResource NavSub}"><Hyperlink Tag="LevelsItem">Flight levels</Hyperlink></TextBlock>
+            <TextBlock Style="{StaticResource NavSub}"><Hyperlink Tag="ListItem">Sector list</Hyperlink></TextBlock>
+            <TextBlock Style="{StaticResource NavSub}"><Hyperlink Tag="PanelItem">Sector panel</Hyperlink></TextBlock>
+            <TextBlock Style="{StaticResource NavSub}"><Hyperlink Tag="CompareItem">Comparison</Hyperlink></TextBlock>
+            <TextBlock Style="{StaticResource NavSub}"><Hyperlink Tag="AnalysisItem">Analysis</Hyperlink></TextBlock>
+            <TextBlock Style="{StaticResource NavSub}"><Hyperlink Tag="ParamsItem">Parameters</Hyperlink></TextBlock>
+            <TextBlock Style="{StaticResource NavSub}"><Hyperlink Tag="ResultsItem">Results</Hyperlink></TextBlock>
+            <TextBlock Style="{StaticResource NavLine}" Margin="0,1,0,0"><Hyperlink Tag="KeysHead">Keys and mouse</Hyperlink></TextBlock>
+        </StackPanel>
+    </Border>
+
+    <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" Focusable="True" AutomationProperties.Name="Help"
+                  ScrollChanged="Scroll_ScrollChanged">
+        <StackPanel x:Name="Body" Margin="20,14,20,18">
+            <TextBlock x:Name="Top" Text="How to use Projecte P1" FontFamily="{StaticResource UiCondensed}" FontWeight="Bold" FontSize="22" />
+            <TextBlock Style="{StaticResource Line}" Foreground="#FF5E6A70" Margin="0,3,0,0"
+                       Text="When every flight enters each open sector over Spain, how many entries each sector gets, and when that exceeds its capacity." />
+
+            <TextBlock x:Name="StartHead" Style="{StaticResource Head}" Text="Getting started" />
+            <TextBlock Style="{StaticResource Line}"><Run FontWeight="SemiBold" Text="1. " />Choose <Run FontWeight="SemiBold" Text="Load Data › Default data" />. After about 10 seconds the sectors and the timeline appear. <Run FontWeight="SemiBold" Text="Your own files…" /> loads another set of the eight input files instead.</TextBlock>
+            <TextBlock Style="{StaticResource Line}"><Run FontWeight="SemiBold" Text="2. " />Press <Run FontWeight="SemiBold" Text="Play" /> or Space. The pill next to it sets the speed (1x to 1800x); click or drag the time bar to jump.</TextBlock>
+            <TextBlock Style="{StaticResource Line}"><Run FontWeight="SemiBold" Text="3. " />Each open sector is coloured by its load, the entries in the current window against its capacity:</TextBlock>
+            <WrapPanel Margin="14,0,0,7">
+                <Border Background="#FFD7EEDC" CornerRadius="9" Padding="8,1" Margin="0,0,6,0"><TextBlock Text="below 80 %" Foreground="#FF256B3B" FontWeight="SemiBold" /></Border>
+                <Border Background="#FFF6E5B5" CornerRadius="9" Padding="8,1" Margin="0,0,6,0"><TextBlock Text="80 to 100 %" Foreground="#FF7A5400" FontWeight="SemiBold" /></Border>
+                <Border Background="#FFF3CFC9" CornerRadius="9" Padding="8,1"><TextBlock Text="above 100 %: overload" Foreground="#FF9E2C1E" FontWeight="SemiBold" /></Border>
+            </WrapPanel>
+            <TextBlock Style="{StaticResource Line}"><Run FontWeight="SemiBold" Text="4. " />Double-click a sector, on the map or in the list, to <Hyperlink Tag="PanelItem">see it in detail</Hyperlink>. Tick two or more in the list to <Hyperlink Tag="CompareItem">compare them</Hyperlink>.</TextBlock>
+            <TextBlock Style="{StaticResource Line}"><Run FontWeight="SemiBold" Text="5. " /><Hyperlink Tag="AnalysisItem">Analysis</Hyperlink> shows the whole day; <Hyperlink Tag="ResultsItem">Results</Hyperlink> saves the files.</TextBlock>
+
+            <TextBlock x:Name="FeaturesHead" Style="{StaticResource Head}" Text="What it can do" />
+            <TextBlock x:Name="MapItem" Style="{StaticResource Line}">• <Run FontWeight="SemiBold" Text="Map: " />a 2D map or a 3D globe, and a traffic density view of where the flights went. Yellow dots are aircraft; green and red dots mark entries and exits.</TextBlock>
+            <TextBlock x:Name="LevelsItem" Style="{StaticResource Line}">• <Run FontWeight="SemiBold" Text="Flight levels: " />the slider in the left strip shows only some levels, e.g. the upper sectors. It changes the display only; entries and demand use every level.</TextBlock>
+            <TextBlock x:Name="ListItem" Style="{StaticResource Line}">• <Run FontWeight="SemiBold" Text="Sector list: " />the sectors open now with their load, demand and capacity. Click a column header to sort by it (click again to reverse), type to search, tick to show only those sectors.</TextBlock>
+            <TextBlock x:Name="PanelItem" Style="{StaticResource Line}">• <Run FontWeight="SemiBold" Text="Sector panel: " />double-click a sector, on the map or in the list, to open it. It shows demand against capacity over the day, figures, aircraft inside, where its traffic comes from and goes to, and flight levels. Its <Run FontWeight="SemiBold" Text="↓" /> button saves all of it as an Excel workbook.</TextBlock>
+            <TextBlock x:Name="CompareItem" Style="{StaticResource Line}">• <Run FontWeight="SemiBold" Text="Comparison: " />the load of the ticked sectors now and over the day, side by side. The <Run FontWeight="SemiBold" Text="↓" /> button at the top of the comparison saves it as two CSV files: the load of each sector at every step, and a summary row per sector.</TextBlock>
+            <TextBlock x:Name="AnalysisItem" Style="{StaticResource Line}">• <Run FontWeight="SemiBold" Text="Analysis: " />demand heat map of every sector, traffic over time, every overload and the busiest sectors.</TextBlock>
+            <TextBlock x:Name="ParamsItem" Style="{StaticResource Line}">• <Run FontWeight="SemiBold" Text="Parameters: " />minimum time in sector and reentry time (how entries are counted), integration window and sliding step (how demand is counted).</TextBlock>
+            <TextBlock x:Name="ResultsItem" Style="{StaticResource Line}">• <Run FontWeight="SemiBold" Text="Results: " />CSV files of the entries, demand, traffic, sectors and overloads, saved in a folder you choose. A <Hyperlink Tag="PanelItem">sector panel</Hyperlink> and a <Hyperlink Tag="CompareItem">comparison</Hyperlink> have their own ↓ export button.</TextBlock>
+
+            <TextBlock x:Name="KeysHead" Style="{StaticResource Head}" Text="Keys and mouse" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Style="{StaticResource Key}" Text="Space" />
+                <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource Line}" Text="Play / pause" />
+                <TextBlock Grid.Row="1" Style="{StaticResource Key}" Text="Esc" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Line}" Text="Close the panel, show all the sectors again" />
+                <TextBlock Grid.Row="2" Style="{StaticResource Key}" Text="F11" />
+                <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource Line}" Text="Full screen" />
+                <TextBlock Grid.Row="3" Style="{StaticResource Key}" Text="F1" />
+                <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource Line}" Text="This help" />
+                <TextBlock Grid.Row="4" Style="{StaticResource Key}" Text="Wheel" />
+                <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource Line}" Text="Zoom the map or a chart (Shift + wheel moves along a chart)" />
+                <TextBlock Grid.Row="5" Style="{StaticResource Key}" Text="Right-drag" />
+                <TextBlock Grid.Row="5" Grid.Column="1" Style="{StaticResource Line}" Text="Turn the map (in 3D also tilt it)" />
+                <TextBlock Grid.Row="6" Style="{StaticResource Key}" Text="Double-click" />
+                <TextBlock Grid.Row="6" Grid.Column="1" Style="{StaticResource Line}">On a sector, on the map or in the list: <Hyperlink Tag="PanelItem">open its panel</Hyperlink></TextBlock>
+                <TextBlock Grid.Row="7" Style="{StaticResource Key}" Text="Click a header" />
+                <TextBlock Grid.Row="7" Grid.Column="1" Style="{StaticResource Line}"><Hyperlink Tag="ListItem">Sort the sector list</Hyperlink> by that column; click again to reverse</TextBlock>
+            </Grid>
+            <TextBlock Style="{StaticResource Line}" Foreground="#FF5E6A70" Margin="0,10,0,0"
+                       Text="Hover over any control for a short explanation of it." />
+        </StackPanel>
+    </ScrollViewer>
+    </DockPanel>
+</Window>
